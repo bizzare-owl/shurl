@@ -1,0 +1,1 @@
+DELETE FROM url_pair WHERE 1 = 1;

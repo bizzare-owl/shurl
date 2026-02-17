@@ -1,0 +1,44 @@
+databaseChangeLog:
+  - changeSet:
+      id: 1
+      author: bizzare_owl
+      changes:
+        - createSequence:
+            sequenceName: short_url_id_seq
+            startValue: 1000
+            incrementBy: 1
+        - createTable:
+            tableName: url_pair
+            columns:
+              - column:
+                  name: id
+                  type: bigint
+                  constraints:
+                    unique: true
+                    nullable: false
+              - column:
+                  name: initial_url
+                  type: varchar
+                  constraints:
+                    nullable: false
+              - column:
+                  name: short_url
+                  type: varchar
+                  constraints:
+                    nullable: false
+              - column:
+                  name: alias
+                  type: varchar
+                  constraints:
+                    nullable: true
+                    unique: true
+              - column:
+                  name: ttl
+                  type: int
+                  constraints:
+                    nullable: true
+              - column:
+                  name: generation_time
+                  type: timestamptz
+                  constraints:
+                    nullable: false

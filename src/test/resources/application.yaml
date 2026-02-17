@@ -1,0 +1,11 @@
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+  application:
+    name: shurl
+application:
+  domain: shurl.org
+  isHttpInUse: true
+  salt: 92362123
