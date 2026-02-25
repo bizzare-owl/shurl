@@ -1,14 +1,14 @@
 package ru.gitverse.bizzareowl.shurl.web;
 
+import jakarta.validation.ConstraintViolationException;
+import jakarta.validation.ValidationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import ru.gitverse.bizzareowl.shurl.service.exception.AliasIsBlankException;
-import ru.gitverse.bizzareowl.shurl.service.exception.ShortUrlDoesNotFoundException;
-import ru.gitverse.bizzareowl.shurl.service.exception.ShortUrlExpiredException;
-import ru.gitverse.bizzareowl.shurl.service.exception.TtlIsLessOrEqualToZeroException;
+import ru.gitverse.bizzareowl.shurl.service.exception.*;
 import ru.gitverse.bizzareowl.shurl.web.responses.ErrorResponse;
 import java.time.Instant;
 
@@ -43,6 +43,24 @@ public class GeneralControllerAdvice {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ResponseEntity<?> handleException(TtlIsLessOrEqualToZeroException ex) {
         return generateResponse(HttpStatus.BAD_REQUEST, ex);
+    }
+
+    @ExceptionHandler(AliasAlreadyExistsException.class)
+    @ResponseStatus(HttpStatus.CONFLICT)
+    public ResponseEntity<?> handleException(AliasAlreadyExistsException ex) {
+        return generateResponse(HttpStatus.CONFLICT, ex);
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ResponseEntity<?> handleException(MethodArgumentNotValidException methodArgumentNotValidException) {
+        return generateResponse(HttpStatus.BAD_REQUEST, methodArgumentNotValidException);
+    }
+
+    @ExceptionHandler(ValidationException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public ResponseEntity<?> handleException(ValidationException constraintViolationException) {
+        return generateResponse(HttpStatus.BAD_REQUEST, constraintViolationException);
     }
 
     private ResponseEntity<?> generateResponse(HttpStatus httpStatus, Exception ex) {

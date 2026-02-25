@@ -8,6 +8,9 @@ import ru.gitverse.bizzareowl.shurl.service.ShortUrlGenerator;
 import ru.gitverse.bizzareowl.shurl.service.ShortUrlGeneratorImpl;
 import ru.gitverse.bizzareowl.shurl.service.UrlPairService;
 
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+
 @Configuration
 public class ServicesConfiguration {
 
@@ -19,8 +22,14 @@ public class ServicesConfiguration {
     @Bean
     public ShortUrlGenerator shortUrlGenerator(@Value("${application.isHttpInUse}") boolean isHttpInUse,
                                                @Value("${application.salt}") Integer salt,
-                                               @Value("${application.domain}") String domain) {
-        return new ShortUrlGeneratorImpl(domain, isHttpInUse, salt);
+                                               @Value("${application.domain}") String domain,
+                                               MessageDigest messageDigest) {
+        return new ShortUrlGeneratorImpl(domain, isHttpInUse, salt,  messageDigest);
+    }
+
+    @Bean
+    public MessageDigest sha256() throws NoSuchAlgorithmException {
+        return MessageDigest.getInstance("SHA-256");
     }
 
 }

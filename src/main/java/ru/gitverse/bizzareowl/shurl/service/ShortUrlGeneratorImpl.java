@@ -1,9 +1,11 @@
 package ru.gitverse.bizzareowl.shurl.service;
 
 import lombok.RequiredArgsConstructor;
-import org.apache.tomcat.util.buf.HexUtils;
+
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.time.Instant;
-import java.util.Base64;
+import java.util.HexFormat;
 
 @RequiredArgsConstructor
 public final class ShortUrlGeneratorImpl implements ShortUrlGenerator {
@@ -11,12 +13,10 @@ public final class ShortUrlGeneratorImpl implements ShortUrlGenerator {
     private final String domain;
     private final boolean isHttpsInUse;
     private final int salt;
+    private final MessageDigest sha256;
 
     public String generate(String initialUrl, Instant instant, int salt) {
-        final long bytesLongRepresentation = initialUrl.hashCode()  * instant.toEpochMilli() + initialUrl.hashCode() % salt;
-        final byte[] hexBytes = HexUtils.fromHexString(Long.toHexString(bytesLongRepresentation));
-        final String base64PartOfShortUrl = Base64.getUrlEncoder().encodeToString(hexBytes);
-        return getFullShortUrl(base64PartOfShortUrl);
+        return getFullShortUrl(HexFormat.of().formatHex(sha256.digest((initialUrl + instant.toEpochMilli() + salt).getBytes(StandardCharsets.UTF_8))).substring(0, 12));
     }
 
     @Override
@@ -24,7 +24,7 @@ public final class ShortUrlGeneratorImpl implements ShortUrlGenerator {
         return generate(initialUrl, Instant.now(), salt);
     }
 
-    public String getFullShortUrlFromBase64Part(String base64ShortUrlPart) {
+    public String getFullShortUrlFromShortPart(String base64ShortUrlPart) {
         return getFullShortUrl(base64ShortUrlPart);
     }
 

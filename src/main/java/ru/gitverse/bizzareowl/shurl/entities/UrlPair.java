@@ -19,7 +19,7 @@ public class UrlPair {
     private Integer id;
 
     @Basic(optional = false)
-    @Column(name = "initial_url", unique = true)
+    @Column(name = "initial_url")
     private String initialUrl;
 
     @Basic(optional = false)
@@ -32,7 +32,7 @@ public class UrlPair {
     private Integer ttl;
 
     @Basic(optional = false)
-    @Column(name = "generation_time")
+    @Column(name = "generation_time", nullable = false)
     private ZonedDateTime generationTime;
 
 }

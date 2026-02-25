@@ -1,20 +1,21 @@
 package ru.gitverse.bizzareowl.shurl.web;
 
-import jakarta.transaction.Transactional;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.test.context.jdbc.Sql;
-import org.springframework.test.context.jdbc.SqlConfig;
+import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import ru.gitverse.bizzareowl.shurl.entities.UrlPair;
 import ru.gitverse.bizzareowl.shurl.service.UrlPairService;
+import ru.gitverse.bizzareowl.shurl.web.dto.GenerateShortUrlRequest;
+import tools.jackson.databind.ObjectMapper;
 
 import static org.hamcrest.Matchers.matchesPattern;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
@@ -22,10 +23,13 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class UrlPairsControllerTestIT {
 
     @ServiceConnection
-    static PostgreSQLContainer postgreSQLContainer = new  PostgreSQLContainer("postgres:latest");
+    static PostgreSQLContainer postgreSQLContainer = new PostgreSQLContainer("postgres:latest");
 
     @Autowired
     MockMvc mockMvc;
+
+    @Autowired
+    ObjectMapper objectMapper;
 
     @Autowired
     UrlPairService urlPairService;
@@ -33,9 +37,9 @@ class UrlPairsControllerTestIT {
     @Test
     void generateShortUrl_withValidParameters_shouldGenerateShortUrl() throws Exception {
         mockMvc.perform(post("/generate")
-                        .param("toShort", "http://another:8080")
-                        .param("alias", "another")
-                        .param("ttl", "300"))
+                        .content(objectMapper.writeValueAsBytes(new GenerateShortUrlRequest(
+                                "http://another:8080", "another", 300
+                        ))).contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.shortUrl").value("another"));
     }
@@ -43,8 +47,9 @@ class UrlPairsControllerTestIT {
     @Test
     void generateShortUrl_withValidParametersWithoutAlias_shouldGenerateShortUrl() throws Exception {
         mockMvc.perform(post("/generate")
-                        .param("toShort", "http://localhost:8080")
-                        .param("ttl", "300"))
+                        .content(objectMapper.writeValueAsBytes(new GenerateShortUrlRequest(
+                                "http://another:8080", null, 300
+                        ))).contentType(MediaType.APPLICATION_JSON))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.shortUrl").isNotEmpty())
                 .andExpect(jsonPath("$.shortUrl", matchesPattern("https://shurl.org/.*")));
@@ -68,6 +73,16 @@ class UrlPairsControllerTestIT {
         mockMvc.perform(get("/unknown"))
                 .andExpect(jsonPath("$.timestamp").isNotEmpty())
                 .andExpect(jsonPath("$.message").isNotEmpty());
+    }
+
+    @Test
+    void generateShortUrl_withExistsAlias_shouldThrowException() throws Exception {
+        urlPairService.generateUrlsPair("https://yandex.ru", "anotherAlias", null);
+        mockMvc.perform(post("/generate")
+                        .content(objectMapper.writeValueAsBytes(new GenerateShortUrlRequest(
+                                "http://another:8080", "anotherAlias", null))
+                        ).contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isConflict());
     }
 
 }

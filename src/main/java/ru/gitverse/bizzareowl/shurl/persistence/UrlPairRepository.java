@@ -6,5 +6,6 @@ import ru.gitverse.bizzareowl.shurl.entities.UrlPair;
 public interface UrlPairRepository extends CrudRepository<UrlPair, Integer> {
     UrlPair findByShortUrl(String shortUrl);
     UrlPair findByAlias(String alias);
-    boolean existsByInitialUrl(String initialUrl);
+    boolean existsByAlias(String alias);
+    boolean existsByShortUrl(String shortUrl);
 }
