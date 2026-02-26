@@ -24,11 +24,11 @@ public final class ShortUrlGeneratorImpl implements ShortUrlGenerator {
         return generate(initialUrl, Instant.now(), salt);
     }
 
-    public String getFullShortUrlFromShortPart(String base64ShortUrlPart) {
-        return getFullShortUrl(base64ShortUrlPart);
+    public String getFullShortUrlFromShortPart(String shortPart) {
+        return getFullShortUrl(shortPart);
     }
 
-    private String getFullShortUrl(String base64PartOfShortUrl) {
-        return (isHttpsInUse ? "https" : "http") + "://" + domain + "/" + base64PartOfShortUrl;
+    private String getFullShortUrl(String shortPart) {
+        return (isHttpsInUse ? "https" : "http") + "://" + domain + "/" + shortPart;
     }
 }
