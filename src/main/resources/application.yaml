@@ -1,0 +1,17 @@
+server:
+  port: 8080
+spring:
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    username: shurl
+    password: shurl
+    url: jdbc:postgresql://localhost:5432/shurl
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  application:
+    name: shurl
+application:
+  domain: shurl.org
+  isHttpInUse: true
+  salt: 92362123
